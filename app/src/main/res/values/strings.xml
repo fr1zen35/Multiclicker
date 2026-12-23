@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">МультиКликер</string>
+    <string name="service_description">Служба для автоматических нажатий по нескольким независимым точкам экрана</string>
+</resources>
