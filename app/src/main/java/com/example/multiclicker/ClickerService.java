@@ -23,21 +23,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ClickerService extends AccessibilityService {
-
     private WindowManager windowManager;
     private LinearLayout panelView;
     private final List<ClickPoint> points = new ArrayList<>();
     private boolean isRunning = false;
-
     private final int[] colors = {
-            Color.parseColor("#FF3B30"), // Красный
-            Color.parseColor("#007AFF"), // Синий
-            Color.parseColor("#34C759"), // Зеленый
-            Color.parseColor("#FF9500"), // Оранжевый
-            Color.parseColor("#AF52DE"), // Фиолетовый
-            Color.parseColor("#FF2D55"), // Розовый
-            Color.parseColor("#00C7BE"), // Бирюзовый
-            Color.parseColor("#FFD60A")  // Желтый
+            Color.parseColor("#FF3B30"), Color.parseColor("#007AFF"),
+            Color.parseColor("#34C759"), Color.parseColor("#FF9500"),
+            Color.parseColor("#AF52DE"), Color.parseColor("#FF2D55"),
+            Color.parseColor("#00C7BE"), Color.parseColor("#FFD60A")
     };
 
     private static class ClickPoint {
@@ -58,7 +52,6 @@ public class ClickerService extends AccessibilityService {
     private void createControlPanel() {
         panelView = new LinearLayout(this);
         panelView.setOrientation(LinearLayout.VERTICAL);
-
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setColor(Color.parseColor("#DD1C1C1E"));
         panelBg.setCornerRadius(24);
@@ -78,9 +71,7 @@ public class ClickerService extends AccessibilityService {
             btnPlay.setText(isRunning ? "⏸ Стоп" : "▶ Старт");
             for (ClickPoint p : points) {
                 p.handler.removeCallbacks(p.runnable);
-                if (isRunning) {
-                    p.handler.post(p.runnable);
-                }
+                if (isRunning) p.handler.post(p.runnable);
             }
         });
 
@@ -98,12 +89,9 @@ public class ClickerService extends AccessibilityService {
         panelView.addView(btnRemove);
 
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT
-        );
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = 20;
         params.y = 250;
@@ -111,15 +99,12 @@ public class ClickerService extends AccessibilityService {
         dragHandle.setOnTouchListener(new View.OnTouchListener() {
             private int initialX, initialY;
             private float initialTouchX, initialTouchY;
-
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        initialX = params.x;
-                        initialY = params.y;
-                        initialTouchX = event.getRawX();
-                        initialTouchY = event.getRawY();
+                        initialX = params.x; initialY = params.y;
+                        initialTouchX = event.getRawX(); initialTouchY = event.getRawY();
                         return true;
                     case MotionEvent.ACTION_MOVE:
                         params.x = initialX + (int) (event.getRawX() - initialTouchX);
@@ -130,14 +115,12 @@ public class ClickerService extends AccessibilityService {
                 return false;
             }
         });
-
         windowManager.addView(panelView, params);
     }
 
     private void addPoint() {
         int index = points.size();
         int color = colors[index % colors.length];
-
         ClickPoint point = new ClickPoint();
         TextView tv = new TextView(this);
         tv.setText(String.valueOf(index + 1));
@@ -153,11 +136,8 @@ public class ClickerService extends AccessibilityService {
 
         int size = 110;
         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                size, size,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT
-        );
+                size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = 320 + (index * 45);
         params.y = 500 + (index * 45);
@@ -166,15 +146,12 @@ public class ClickerService extends AccessibilityService {
             private int initialX, initialY;
             private float initialTouchX, initialTouchY;
             private long downTime;
-
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        initialX = params.x;
-                        initialY = params.y;
-                        initialTouchX = event.getRawX();
-                        initialTouchY = event.getRawY();
+                        initialX = params.x; initialY = params.y;
+                        initialTouchX = event.getRawX(); initialTouchY = event.getRawY();
                         downTime = System.currentTimeMillis();
                         return true;
                     case MotionEvent.ACTION_MOVE:
@@ -202,14 +179,10 @@ public class ClickerService extends AccessibilityService {
                 if (!isRunning) return;
                 int[] loc = new int[2];
                 point.view.getLocationOnScreen(loc);
-                float clickX = loc[0] + point.view.getWidth() / 2f;
-                float clickY = loc[1] + point.view.getHeight() / 2f;
-
-                performTap(clickX, clickY);
+                performTap(loc[0] + point.view.getWidth() / 2f, loc[1] + point.view.getHeight() / 2f);
                 point.handler.postDelayed(this, point.intervalMs);
             }
         };
-
         points.add(point);
         windowManager.addView(tv, params);
     }
@@ -225,21 +198,16 @@ public class ClickerService extends AccessibilityService {
         EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setText(String.valueOf(point.intervalMs));
-
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Интервал для точки №" + pointNumber)
-                .setMessage("Укажите время в миллисекундах (мс):\n• 1000 мс = 1 секунда\n• 60000 мс = 1 минута\n• 420000 мс = 7 минут")
+                .setMessage("Укажите время в миллисекундах (мс):\n• 1000 мс = 1 сек\n• 60000 мс = 1 мин\n• 420000 мс = 7 мин")
                 .setView(input)
                 .setPositiveButton("Сохранить", (d, w) -> {
                     String val = input.getText().toString();
-                    if (!val.isEmpty()) {
-                        long ms = Long.parseLong(val);
-                        point.intervalMs = Math.max(50, ms);
-                    }
+                    if (!val.isEmpty()) point.intervalMs = Math.max(50, Long.parseLong(val));
                 })
                 .setNegativeButton("Отмена", null)
                 .create();
-
         if (dialog.getWindow() != null) {
             dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);
         }
@@ -249,10 +217,8 @@ public class ClickerService extends AccessibilityService {
     private void performTap(float x, float y) {
         Path path = new Path();
         path.moveTo(x, y);
-        GestureDescription.StrokeDescription stroke =
-                new GestureDescription.StrokeDescription(path, 0, 30);
         GestureDescription.Builder builder = new GestureDescription.Builder();
-        builder.addStroke(stroke);
+        builder.addStroke(new GestureDescription.StrokeDescription(path, 0, 30));
         dispatchGesture(builder.build(), null, null);
     }
 
@@ -260,3 +226,16 @@ public class ClickerService extends AccessibilityService {
     public void onAccessibilityEvent(AccessibilityEvent event) {}
 
     @Override
+    public void onInterrupt() {}
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        isRunning = false;
+        for (ClickPoint p : points) {
+            p.handler.removeCallbacks(p.runnable);
+            windowManager.removeView(p.view);
+        }
+        if (panelView != null) windowManager.removeView(panelView);
+    }
+}
